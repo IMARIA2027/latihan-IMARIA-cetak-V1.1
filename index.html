@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pilih kategori latihan cetak IMARIA.">
+    <title>Latihan Cetak</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17283b; background: #f4f4f9; }
+        body { margin: 0; padding: clamp(16px, 5vw, 48px); }
+        main { max-width: 680px; margin: 0 auto; background: white; border: 1px solid #d0d7e0;
+               border-radius: 12px; padding: clamp(16px, 5vw, 36px); }
+        h1 { font-size: clamp(24px, 6vw, 36px); line-height: 1.15; margin: 0 0 8px; }
+        p { margin: 0 0 22px; color: #40576a; }
+        .language-picker { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        select { font: inherit; padding: 7px; min-height: 44px; }
+        nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        nav a { display: grid; place-items: center; min-height: 46px; padding: 5px; border-radius: 6px;
+                background: #e7f1ff; color: #004085; text-decoration: none; text-align: center; font-weight: 650; }
+        nav a:hover { background: #cce5ff; }
+        nav a:focus-visible { outline: 3px solid #1260a8; outline-offset: 2px; }
+        @media (min-width: 560px) { nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    </style>
+</head>
+<body>
+<main>
+    <div class="language-picker"><label for="language" data-i18n="Bahasa">Bahasa</label>
+        <select id="language">
+          <option value="id">Indonesia</option>
+          <option value="en">English</option>
+        </select></div>
+    <h1 data-i18n="Latihan Cetak">Latihan Cetak</h1>
+    <p data-i18n="Pilih kategori latihan.">Pilih kategori latihan.</p>
+    <nav aria-label="Kategori latihan" data-i18n-label="Kategori latihan">
+        <a href="kategori-a.html">Kategori A</a>
+        <a href="kategori-b.html">Kategori B</a>
+        <a href="kategori-c.html">Kategori C</a>
+        <a href="kategori-d.html">Kategori D</a>
+        <a href="kategori-e.html">Kategori E</a>
+        <a href="kategori-f.html">Kategori F</a>
+        <a href="kategori-g.html">Kategori G</a>
+    </nav>
+</main>
+<script>
+const messages = {
+  "Latihan Cetak": "Printable Practice",
+  "Pilih kategori latihan.": "Choose a practice category.",
+  "Kategori latihan": "Practice categories",
+  "Generator Soal Latihan IMARIA": "IMARIA Practice Worksheet Generator",
+  "Kategori": "Category",
+  "30 soal per materi · A4": "30 questions per section · A4",
+  "Tujuh materi · A4": "Seven sections · A4",
+  "PDF dan cetak": "PDF and print",
+  "Navigasi latihan": "Practice navigation",
+  "Unduh PDF Soal": "Download Questions PDF",
+  "Unduh PDF Kunci": "Download Answer Key PDF",
+  "Cetak Soal": "Print Questions",
+  "Sebelumnya": "Previous",
+  "Lanjut": "Next",
+  "Pilih Latihan": "Select Practice",
+  "Bahasa": "Language",
+  "Latihan": "Practice",
+  "Akhir Latihan": "End of Practice",
+  "Mulai Latihan": "Start Practice",
+  "Lanjut ke": "Next:",
+  "Soal": "Questions",
+  "Kunci": "Answer Key",
+  "Kunci Jawaban": "Answer Key",
+  "JAWAB": "ANSWER",
+  "KUNCI": "KEY",
+  "Nasional": "National",
+  "IMARIA Nasional 2027": "IMARIA Nationals 2027",
+  "Menit": "min",
+  "sampai": "to",
+  "Jawaban nomor": "Answers for questions",
+  "Ruang koreksi": "Correction space",
+  "PS Tambah Kurang": "Abacus Addition and Subtraction",
+  "PS Perkalian": "Abacus Multiplication",
+  "PS Pembagian": "Abacus Division",
+  "MA Tambah Kurang": "Mental Addition and Subtraction",
+  "MA Perkalian": "Mental Multiplication",
+  "MA Pembagian": "Mental Division",
+  "Perhitungan Sempoa": "Abacus",
+  "Perhitungan Mental": "Mental Arithmetic",
+  "Ekstra": "Extra",
+  "PS Kali": "Abacus Multiplication",
+  "PS Bagi": "Abacus Division",
+  "PDF belum berhasil dibuat. Silakan coba unduh lagi.": "Could not generate the PDF. Please try downloading again."
+};
+
+const languagePicker = document.querySelector("#language");
+const languageKey = "imaria-print-language";
+const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
+let language = "id";
+try { if (localStorage.getItem(languageKey) === "en") language = "en"; } catch {}
+if (requestedLanguage === "id" || requestedLanguage === "en") language = requestedLanguage;
+
+function t(label) {
+  return language === "en" ? messages[label] ?? label : label;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  languagePicker.value = language;
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-label]").forEach(element => {
+    element.setAttribute("aria-label", t(element.dataset.i18nLabel));
+  });
+}
+
+languagePicker.addEventListener("change", () => {
+  language = languagePicker.value === "en" ? "en" : "id";
+  try { localStorage.setItem(languageKey, language); } catch {}
+  try {
+    const location = new URL(window.location.href);
+    location.searchParams.set("lang", language);
+    window.history.replaceState(null, "", location);
+  } catch {}
+  refreshLanguage();
+});
+
+function refreshLanguage() {
+  applyLanguage();
+  document.title = t("Latihan Cetak");
+  document.querySelectorAll("nav a").forEach(link => {
+    const url = new URL(link.href);
+    url.searchParams.set("lang", language);
+    link.href = url.href;
+    link.textContent = `${t("Kategori")} ${url.pathname.match(/kategori-([a-z])\.html$/)[1].toUpperCase()}`;
+  });
+}
+refreshLanguage();
+</script>
+</body>
+</html>
