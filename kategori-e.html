@@ -147,6 +147,7 @@ License: GPL-2+
   * { box-sizing: border-box; }
   body { margin: 0; }
   main { width: min(calc(100% - 24px), 210mm); margin: 24px auto; }
+  .home-link { display: inline-block; margin-bottom: 8px; padding: 8px 0; color: #234b72; }
   h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.9rem); }
   .meta { margin: 6px 0 14px; color: #475569; }
   .toolbar { display: grid; gap: 8px; width: min(100%, 460px); }
@@ -276,6 +277,7 @@ License: GPL-2+
 <body>
 <main>
   <header class="screen">
+    <a class="home-link" href="index.html" data-i18n="Kembali ke Halaman Utama">Kembali ke Halaman Utama</a>
     <h1 id="generator-title">Generator Soal Latihan IMARIA Kategori E</h1>
     <p class="meta" data-i18n="Tujuh materi · A4">Tujuh materi · A4</p>
     <div class="toolbar">
@@ -333,7 +335,8 @@ const messages = {
   "Kunci Jawaban": "Answer Key",
   "JAWAB": "ANSWER",
   "KUNCI": "KEY",
-  "Nasional": "National",
+  "Kembali ke Halaman Utama": "Back to Home",
+  "Soal Latihan": "Practice Worksheet",
   "IMARIA Nasional 2027": "IMARIA Nationals 2027",
   "Menit": "min",
   "sampai": "to",
@@ -345,7 +348,7 @@ const messages = {
   "MA Tambah Kurang": "Mental Addition and Subtraction",
   "MA Perkalian": "Mental Multiplication",
   "MA Pembagian": "Mental Division",
-  "Perhitungan Sempoa": "Abacus",
+  "Perhitungan Sempoa": "Abacus Calculation",
   "Perhitungan Mental": "Mental Arithmetic",
   "Ekstra": "Extra",
   "PS Kali": "Abacus Multiplication",
@@ -371,6 +374,7 @@ function t(label) {
 
 function applyLanguage() {
   document.documentElement.lang = language;
+  document.querySelector(".home-link").href = `index.html?lang=${language}`;
   document.querySelectorAll("[data-i18n]").forEach(element => {
     element.textContent = t(element.dataset.i18n);
   });
@@ -587,7 +591,7 @@ function render() {
     <div class="paper-meta">
       <div class="meta-box subject${material.symbol ? "" : " extra"}"><span>${t(material.heading)}</span>
         ${material.symbol ? `<span>${material.symbol}</span>` : ""}<span>${material.minutes} ${t("Menit")}</span></div>
-      <div class="meta-box category"><span>${t("Nasional")}</span><span>${t("Kategori")} ${pdfCategory}</span></div>
+      <div class="meta-box category"><span>${t("Soal Latihan")}</span><span>${t("Kategori")} ${pdfCategory}</span></div>
     </div>
     ${renderQuestions(material, questions)}
     <footer class="paper-footer">
@@ -825,7 +829,7 @@ function createWorksheetPdf({ material, exerciseNumber, questions }, includeKey)
   const duration = material.minutes + " " + t("Menit");
   metaBox(hasSymbol ? [t(material.heading), symbol, duration] : [t(material.heading), duration],
     hasSymbol ? [5, 1, 2.5] : [6, 2.5], left, leftMeta, metaTop);
-  metaBox([t(includeKey ? "Kunci Jawaban" : "Nasional"), t("Kategori") + " " + pdfCategory],
+  metaBox([t(includeKey ? "Kunci Jawaban" : "Soal Latihan"), t("Kategori") + " " + pdfCategory],
     [1, 1], left + leftMeta + 5, width - leftMeta - 5, metaTop);
 
   let cursor = metaTop + 8.4;
